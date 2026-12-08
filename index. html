@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXORA AI</title>
+<style>
+body {
+  background:#101a30;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:20px;
+}
+h1 {color:#60a5fa}
+.box {
+  background:#1b2b4c;
+  padding:20px;
+  border-radius:15px;
+  margin-top:20px;
+}
+input {
+  padding:14px;
+  width:65%;
+  border-radius:8px;
+}
+button {
+  padding:14px;
+  background:#397fe8;
+  color:white;
+  border:0;
+  border-radius:8px;
+}
+</style>
+</head>
+<body>
+<h1>NEXORA AI 2.0</h1>
+<p>Next Generation Artificial Intelligence</p>
+<div class="box">
+<h3>మన AI Assistant</h3>
+<p id="answer">నమస్కారం! NEXORA AI సిద్ధంగా ఉంది.</p>
+<input id="question" placeholder="మీ ప్రశ్న రాయండి">
+<button onclick="ask()">Send</button>
+</div>
+<script>
+function ask(){
+let q=document.getElementById("question").value;
+if(!q.trim()) return;
+document.getElementById("answer").innerText=
+"మీ ప్రశ్న అందింది: "+q+
+"\nఇది NEXORA AI 2.0 ప్రోటోటైప్. నిజమైన AI అనుసంధానం తదుపరి దశలో జరుగుతుంది.";
+}
+</script>
+</body>
+</html>
