@@ -266,34 +266,125 @@ input.addEventListener("keydown", function(e) {
  if (e.key === "Enter") sendMessage();
 });
 </script>
-</body><!-- NEXORA AI PHOTO EDITOR -->
+</body>
+<!-- NEXORA AI PHOTO EDITOR -->
 <div id="photoEditor" style="display:none;padding:20px;background:#101a30;color:white;border-radius:15px;margin:15px 0;">
-
   <h2>📸 NEXORA AI Photo Editor</h2>
   <p>మీ ఫోటోను ఎంచుకోండి</p>
 
-  <input
-    type="file"
-    id="photoInput"
-    accept="image/*"
-    onchange="previewPhoto(event)"
-  >
+  <input type="file" id="photoInput" accept="image/*" onchange="previewPhoto(event)">
 
   <br><br>
-
-  <img
-    id="photoPreview"
-    style="display:none;max-width:100%;max-height:350px;border-radius:12px;"
-  >
+  <img id="photoPreview" style="display:none;max-width:100%;max-height:300px;border-radius:12px;">
 
   <br><br>
+  <button id="removeBgButton" onclick="removeBackground()">Remove Background</button>
+  <p id="photoStatus" style="color:#ffbd70;"></p>
 
-  <button onclick="resetPhoto()">Remove Photo</button>
+  <img id="resultPreview" style="display:none;max-width:100%;max-height:300px;border-radius:12px;">
+
+  <br><br>
+  <a id="downloadResult" style="display:none;color:#ffbd70;" download="nexora-background-removed.webp">Download Edited Photo</a>
+
+  <br><br>
+  <button onclick="resetPhoto()">Reset</button>
   <button onclick="closePhotoEditor()">Close</button>
-
 </div>
 
 <script>
+let editedPhotoUrl = null;
+
+function openPhotoEditor() {
+  document.getElementById("photoEditor").style.display = "block";
+  document.getElementById("photoEditor").scrollIntoView({behavior:"smooth"});
+}
+
+function previewPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  document.getElementById("photoPreview").src = URL.createObjectURL(file);
+  document.getElementById("photoPreview").style.display = "block";
+  document.getElementById("photoStatus").textContent = "";
+  document.getElementById("resultPreview").style.display = "none";
+  document.getElementById("downloadResult").style.display = "none";
+}
+
+async function removeBackground() {
+  const file = document.getElementById("photoInput").files[0];
+  const button = document.getElementById("removeBgButton");
+  const status = document.getElementById("photoStatus");
+
+  if (!file) {
+    alert("ముందుగా ఫోటో ఎంచుకోండి.");
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Background తొలగిస్తోంది... దయచేసి వేచి ఉండండి.";
+
+  try {
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const response = await fetch("/remove-background", {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      let errorMessage = "Background removal failed.";
+      try {
+        const errorData = await response.json();
+        errorMessage = errorData.error || errorMessage;
+      } catch(e) {}
+      throw new Error(errorMessage);
+    }
+
+    const blob = await response.blob();
+
+    if (editedPhotoUrl) URL.revokeObjectURL(editedPhotoUrl);
+    editedPhotoUrl = URL.createObjectURL(blob);
+
+    document.getElementById("resultPreview").src = editedPhotoUrl;
+    document.getElementById("resultPreview").style.display = "block";
+
+    const download = document.getElementById("downloadResult");
+    download.href = editedPhotoUrl;
+    download.style.display = "inline-block";
+
+    status.textContent = "Background తొలగింపు పూర్తయింది!";
+  } catch(error) {
+    status.textContent = "సమస్య: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function resetPhoto() {
+  document.getElementById("photoInput").value = "";
+  document.getElementById("photoPreview").src = "";
+  document.getElementById("photoPreview").style.display = "none";
+  document.getElementById("resultPreview").src = "";
+  document.getElementById("resultPreview").style.display = "none";
+  document.getElementById("downloadResult").style.display = "none";
+  document.getElementById("photoStatus").textContent = "";
+
+  if (editedPhotoUrl) {
+    URL.revokeObjectURL(editedPhotoUrl);
+    editedPhotoUrl = null;
+  }
+}
+
+function closePhotoEditor() {
+  document.getElementById("photoEditor").style.display = "none";
+}
+</script>
 function openPhotoEditor() {
   document.getElementById("photoEditor").style.display = "block";
   document.getElementById("photoEditor").scrollIntoView({
