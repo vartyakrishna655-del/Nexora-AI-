@@ -130,7 +130,7 @@ footer{text-align:center;color:#8fa4c0;padding:25px;font-size:12px}
    <b>AI Chat</b>
    <small>AIతో మాట్లాడండి</small>
   </div>
-  <div class="card" onclick="comingSoon('Photo Editing')">
+  <div class="card" onclick="openPhotoEditor()">
    <div class="symbol">📸</div>
    <b>Photo Editing</b>
    <small>ఫోటో ఎడిటింగ్</small>
@@ -266,7 +266,72 @@ input.addEventListener("keydown", function(e) {
  if (e.key === "Enter") sendMessage();
 });
 </script>
-</body>
+</body><!-- NEXORA AI PHOTO EDITOR -->
+<div id="photoEditor" style="display:none;padding:20px;background:#101a30;color:white;border-radius:15px;margin:15px 0;">
+
+  <h2>📸 NEXORA AI Photo Editor</h2>
+  <p>మీ ఫోటోను ఎంచుకోండి</p>
+
+  <input
+    type="file"
+    id="photoInput"
+    accept="image/*"
+    onchange="previewPhoto(event)"
+  >
+
+  <br><br>
+
+  <img
+    id="photoPreview"
+    style="display:none;max-width:100%;max-height:350px;border-radius:12px;"
+  >
+
+  <br><br>
+
+  <button onclick="resetPhoto()">Remove Photo</button>
+  <button onclick="closePhotoEditor()">Close</button>
+
+</div>
+
+<script>
+function openPhotoEditor() {
+  document.getElementById("photoEditor").style.display = "block";
+  document.getElementById("photoEditor").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function previewPhoto(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image file.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    const preview = document.getElementById("photoPreview");
+    preview.src = e.target.result;
+    preview.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function resetPhoto() {
+  document.getElementById("photoInput").value = "";
+  document.getElementById("photoPreview").src = "";
+  document.getElementById("photoPreview").style.display = "none";
+}
+
+function closePhotoEditor() {
+  document.getElementById("photoEditor").style.display = "none";
+}
+</script>
 </html>`;
 
       return new Response(html, {
