@@ -365,7 +365,7 @@ if (
     const result = await env.IMAGES
       .input(file.stream())
       .transform({ segment: "foreground" })
-      .output({ format: "image/png" });
+      .output({ format: "image/webp", quality: 100 });
 
     return result.response({
       headers: {
