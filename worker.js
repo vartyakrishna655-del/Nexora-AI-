@@ -12,7 +12,7 @@ export default {
         status,
         headers: {
           ...corsHeaders,
-          "Content-Type": "application/json; charset=UTF-8"
+          "Content-Type": "application/json"
         }
       });
 
@@ -20,10 +20,8 @@ export default {
       return new Response(null, { headers: corsHeaders });
     }
 
-    const url = new URL(request.url);
-
-    // NEXORA AI Website
-    if (url.pathname === "/" && request.method === "GET") {
+    // NEXORA AI HOME PAGE
+    if (request.method === "GET" && new URL(request.url).pathname === "/") {
       const html = `<!DOCTYPE html>
 <html lang="te">
 <head>
@@ -31,309 +29,290 @@ export default {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXORA AI 2.0</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101827;
-  color: white;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#0b1426;
+ color:#fff;
 }
-header {
-  padding: 18px;
-  background: #17243a;
-  border-bottom: 1px solid #30415d;
-  text-align: center;
+header{
+ padding:20px;
+ background:#111f38;
+ border-bottom:1px solid #293b59;
 }
-header h2 { margin: 0; color: #ff9d36; }
-header p { margin: 6px 0 0; color: #b9c5d8; font-size: 13px; }
-#chat {
-  flex: 1;
-  width: 100%;
-  max-width: 850px;
-  margin: auto;
-  padding: 20px;
-  overflow-y: auto;
+.logo{font-size:25px;font-weight:bold;color:#ffad45}
+.tag{font-size:12px;color:#aebed5;margin-top:5px}
+main{max-width:900px;margin:auto;padding:18px}
+.welcome{
+ background:linear-gradient(135deg,#203b60,#172943);
+ padding:22px;border-radius:16px;margin-bottom:22px;
 }
-.welcome {
-  text-align: center;
-  margin: 65px 10px;
+.welcome h2{margin:0 0 8px}
+.welcome p{color:#d1deef;margin:0}
+h3{margin-top:25px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
 }
-.welcome h1 { color: #ff9d36; }
-.welcome p { color: #c3cede; }
-.message {
-  padding: 13px 16px;
-  border-radius: 15px;
-  margin: 12px 0;
-  max-width: 90%;
-  white-space: pre-wrap;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
+.card{
+ background:#182943;
+ border:1px solid #304765;
+ border-radius:13px;
+ padding:17px 12px;
+ min-height:105px;
+ cursor:pointer;
 }
-.user {
-  background: #254d80;
-  margin-left: auto;
+.card:active{background:#294463}
+.symbol{font-size:25px;margin-bottom:10px}
+.card b{font-size:14px}
+.card small{display:block;color:#aebed5;margin-top:7px}
+.chatbox{
+ background:#14243c;
+ border:1px solid #304765;
+ border-radius:15px;
+ margin-top:25px;
+ padding:15px;
 }
-.bot {
-  background: #243248;
-  margin-right: auto;
+#messages{
+ height:300px;
+ overflow-y:auto;
+ padding:5px;
 }
-#area {
-  width: 100%;
-  max-width: 850px;
-  margin: auto;
-  padding: 14px;
-  display: flex;
-  gap: 9px;
-  background: #17243a;
-  border-top: 1px solid #30415d;
+.msg{
+ padding:12px;
+ border-radius:12px;
+ margin:9px 0;
+ line-height:1.5;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
 }
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 15px;
-  border-radius: 12px;
-  border: 1px solid #52627a;
-  background: #101827;
-  color: white;
-  font-size: 16px;
-  outline: none;
+.user{background:#294c70;margin-left:25px}
+.bot{background:#20334d;margin-right:25px}
+.inputrow{display:flex;gap:8px;margin-top:12px}
+input{
+ flex:1;min-width:0;padding:13px;
+ border-radius:10px;border:1px solid #456080;
+ background:#0b192d;color:white;font-size:15px;
 }
-button {
-  border: 0;
-  border-radius: 12px;
-  background: #ff9d36;
-  color: #17243a;
-  padding: 0 20px;
-  font-weight: bold;
-  font-size: 15px;
+button{
+ border:0;border-radius:10px;
+ background:#ff9f35;color:#172033;
+ padding:12px 17px;font-weight:bold;
+ cursor:pointer;
 }
-button:disabled { opacity: 0.5; }
-footer {
-  text-align: center;
-  padding: 9px;
-  color: #8998ad;
-  font-size: 11px;
+button:disabled{opacity:.5}
+.note{font-size:12px;color:#9eafc7;margin-top:15px}
+footer{text-align:center;color:#8fa4c0;padding:25px;font-size:12px}
+@media(max-width:380px){
+ .card{padding:13px 9px}
+ .card b{font-size:12px}
 }
 </style>
 </head>
 <body>
 <header>
-  <h2>NEXORA AI 2.0</h2>
-  <p>Next Generation Artificial Intelligence</p>
+ <div class="logo">✦ NEXORA AI 2.0</div>
+ <div class="tag">NEXT GENERATION ARTIFICIAL INTELLIGENCE</div>
 </header>
 
-<main id="chat">
-  <div class="welcome" id="welcome">
-    <h1>నమస్కారం!</h1>
-    <p>నేను NEXORA AI 2.0. మీకు ఎలా సహాయం చేయాలి?</p>
+<main>
+ <section class="welcome">
+  <h2>నమస్కారం! 👋</h2>
+  <p>మీ ఆలోచనలకు AI తోడ్పాటు. మీ పనులన్నింటికీ ఒకే వేదిక.</p>
+ </section>
+
+ <h3>✦ Explore AI Tools</h3>
+ <div class="grid">
+  <div class="card" onclick="openChat()">
+   <div class="symbol">💬</div>
+   <b>AI Chat</b>
+   <small>AIతో మాట్లాడండి</small>
   </div>
+  <div class="card" onclick="comingSoon('Photo Editing')">
+   <div class="symbol">📸</div>
+   <b>Photo Editing</b>
+   <small>ఫోటో ఎడిటింగ్</small>
+  </div>
+  <div class="card" onclick="comingSoon('Image Generation')">
+   <div class="symbol">🎨</div>
+   <b>Image Generation</b>
+   <small>కొత్త చిత్రాల సృష్టి</small>
+  </div>
+  <div class="card" onclick="comingSoon('2D & 3D House Design')">
+   <div class="symbol">🏠</div>
+   <b>2D & 3D House Design</b>
+   <small>ఇంటి ప్లాన్లు, డిజైన్లు</small>
+  </div>
+  <div class="card" onclick="comingSoon('Interior Design')">
+   <div class="symbol">🛋️</div>
+   <b>Interior Design</b>
+   <small>ఇంటీరియర్ డిజైనింగ్</small>
+  </div>
+  <div class="card" onclick="comingSoon('Project Design')">
+   <div class="symbol">📐</div>
+   <b>Project Design</b>
+   <small>ప్రాజెక్ట్ ప్లానింగ్</small>
+  </div>
+  <div class="card" onclick="comingSoon('Graphic Design')">
+   <div class="symbol">🖌️</div>
+   <b>Graphic Design</b>
+   <small>పోస్టర్లు, లోగోలు, బ్యానర్లు</small>
+  </div>
+  <div class="card" onclick="comingSoon('Video Creation')">
+   <div class="symbol">🎬</div>
+   <b>Video Creation</b>
+   <small>వీడియో తయారీ</small>
+  </div>
+  <div class="card" onclick="comingSoon('Documents & PDF')">
+   <div class="symbol">📄</div>
+   <b>Documents & PDF</b>
+   <small>డాక్యుమెంట్లు, రిపోర్టులు</small>
+  </div>
+  <div class="card" onclick="comingSoon('Languages')">
+   <div class="symbol">🌐</div>
+   <b>Languages</b>
+   <small>తెలుగు, హిందీ, English</small>
+  </div>
+ </div>
+
+ <section class="chatbox" id="chatbox">
+  <h3>💬 NEXORA AI Chat</h3>
+  <div id="messages">
+   <div class="msg bot">నమస్కారం! నేను NEXORA AI. మీకు ఏ విధంగా సహాయం చేయగలను?</div>
+  </div>
+  <div class="inputrow">
+   <input id="question" placeholder="మీ ప్రశ్న ఇక్కడ టైప్ చేయండి..." />
+   <button id="send" onclick="sendMessage()">Send</button>
+  </div>
+  <div class="note">మీరు పంపిన తాజా సంభాషణ ఆధారంగా AI సమాధానం ఇస్తుంది.</div>
+ </section>
 </main>
 
-<div id="area">
-  <input id="message" type="text"
-    placeholder="మీ ప్రశ్న ఇక్కడ టైప్ చేయండి..."
-    autocomplete="off">
-  <button id="send" onclick="sendMessage()">Send</button>
-</div>
-
-<footer>NEXORA AI 2.0 · Powered by Workers AI</footer>
-
-
-
+<footer>© 2026 NEXORA AI 2.0 | Your AI Assistant</footer>
 
 <script>
-const chat = document.getElementById("chat");
-const input = document.getElementById("message");
-const send = document.getElementById("send");
-
-const HISTORY_KEY = "nexora_chat_history";
-let chatHistory = [];
+const messagesBox = document.getElementById("messages");
+const input = document.getElementById("question");
+const sendButton = document.getElementById("send");
+let history = [];
 
 try {
-  chatHistory = JSON.parse(
-    localStorage.getItem(HISTORY_KEY) || "[]"
-  );
-  if (!Array.isArray(chatHistory)) chatHistory = [];
-} catch {
-  chatHistory = [];
-}
-
-function saveHistory() {
-  chatHistory = chatHistory.slice(-100);
-  localStorage.setItem(
-    HISTORY_KEY,
-    JSON.stringify(chatHistory)
-  );
-}
+ history = JSON.parse(localStorage.getItem("nexora_chat_history") || "[]");
+ if (!Array.isArray(history)) history = [];
+} catch(e) { history = []; }
 
 function addMessage(text, type) {
-  const welcome = document.getElementById("welcome");
-  if (welcome) welcome.remove();
-
-  const message = document.createElement("div");
-  message.className = "message " + type;
-  message.textContent = text;
-
-  chat.appendChild(message);
-  chat.scrollTop = chat.scrollHeight;
-
-  return message;
+ const div = document.createElement("div");
+ div.className = "msg " + type;
+ div.textContent = text;
+ messagesBox.appendChild(div);
+ messagesBox.scrollTop = messagesBox.scrollHeight;
 }
 
-chatHistory.forEach(item => {
-  addMessage(item.text, item.type);
-});
+function openChat() {
+ document.getElementById("chatbox").scrollIntoView({behavior:"smooth"});
+ input.focus();
+}
+
+function comingSoon(name) {
+ alert(name + " ఫీచర్ త్వరలో అందుబాటులోకి వస్తుంది. దీనికి AI సేవను అనుసంధానం చేయాలి.");
+}
 
 async function sendMessage() {
-  const question = input.value.trim();
+ const message = input.value.trim();
+ if (!message || sendButton.disabled) return;
 
-  if (!question || send.disabled) return;
+ addMessage(message, "user");
+ input.value = "";
+ sendButton.disabled = true;
+ sendButton.textContent = "...";
 
-  send.disabled = true;
-
-  addMessage(question, "user");
-
-  chatHistory.push({
-    text: question,
-    type: "user"
+ try {
+  const response = await fetch("/chat", {
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    message:message,
+    messages:history.slice(-20)
+   })
   });
-  saveHistory();
 
-  input.value = "";
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "AI request failed");
 
-  const answer = addMessage("సమాధానం వస్తోంది...", "bot");
+  const reply = data.reply || "సమాధానం అందుబాటులో లేదు.";
+  addMessage(reply, "bot");
 
-  try {
-    const response = await fetch("/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message: question,
-        messages: chatHistory.slice(-20).map(item => ({
-          role: item.type === "user" ? "user" : "assistant",
-          content: item.text
-        }))
-      })
-    });
+  history.push(
+   {role:"user",content:message},
+   {role:"assistant",content:reply}
+  );
 
-    const data = await response.json();
+  history = history.slice(-100);
+  localStorage.setItem("nexora_chat_history",JSON.stringify(history));
 
-    if (!response.ok) {
-      throw new Error(data.error || "AI request failed");
-    }
+ } catch(error) {
+  addMessage("క్షమించండి. ప్రస్తుతం సమస్య వచ్చింది: " + error.message,"bot");
+ }
 
-    const reply = data.reply || "సమాధానం అందలేదు.";
-
-    answer.textContent = reply;
-
-    chatHistory.push({
-      text: reply,
-      type: "bot"
-    });
-    saveHistory();
-
-  } catch (error) {
-    answer.textContent = "కనెక్షన్ సమస్య. మళ్లీ ప్రయత్నించండి.";
-  } finally {
-    send.disabled = false;
-    input.focus();
-  }
+ sendButton.disabled = false;
+ sendButton.textContent = "Send";
+ input.focus();
 }
 
-input.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    sendMessage();
-  }
+input.addEventListener("keydown", function(e) {
+ if (e.key === "Enter") sendMessage();
 });
 </script>
-
-
-
 </body>
 </html>`;
 
       return new Response(html, {
         headers: {
+          ...corsHeaders,
           "Content-Type": "text/html; charset=UTF-8"
         }
       });
     }
 
-    // Chat API information
-    if (url.pathname === "/chat" && request.method === "GET") {
-      return json({
-        name: "NEXORA AI 2.0",
-        message: "Chat API Ready",
-        method: "POST"
-      });
-    }
-
-   
-    // AI Chat
-    if (url.pathname === "/chat" && request.method === "POST") {
-      if (!env.AI) {
-        return json({ error: "AI binding not configured." }, 500);
-      }
-
-      let body;
+    // AI CHAT API
+    if (request.method === "POST" && new URL(request.url).pathname === "/chat") {
       try {
-        body = await request.json();
-      } catch (error) {
-        return json({ error: "Invalid JSON request." }, 400);
-      }
+        const body = await request.json();
+        const message = String(body.message || "").trim();
 
-      const question = body.message;
-
-      if (typeof question !== "string" || !question.trim()) {
-        return json({ error: "దయచేసి మీ ప్రశ్న రాయండి." }, 400);
-      }
-
-      try {
-        const priorMessages = Array.isArray(body.messages)
-          ? body.messages
-              .filter(m =>
-                (m.role === "user" || m.role === "assistant") &&
-                typeof m.content === "string"
-              )
-              .slice(-20)
-          : [];
-
-        if (
-          priorMessages.length &&
-          priorMessages[priorMessages.length - 1].role === "user" &&
-          priorMessages[priorMessages.length - 1].content.trim() === question.trim()
-        ) {
-          priorMessages.pop();
+        if (!message) {
+          return json({ error: "Message is required." }, 400);
         }
 
-        const result = await env.AI.run(
-          "@cf/qwen/qwen3.8-27b",
-          {
-            messages: [
-              {
-                role: "system",
-                content: "You are NEXORA AI 2.0. Use previous conversation messages as context. If the user tells you their name, use it in later replies. Reply in the user's language."
-              },
-              ...priorMessages,
-              {
-                role: "user",
-                content: question.trim()
-              }
-            ]
-          }
-        );
+        const previousMessages = Array.isArray(body.messages)
+          ? body.messages.slice(-20).map(item => ({
+              role: item.role === "assistant" ? "assistant" : "user",
+              content: String(item.content || "").slice(0, 4000)
+            }))
+          : [];
 
-        return json({
-          name: "NEXORA AI 2.0",
-          status: "success",
-          reply: result.choices?.[0]?.message?.content || "సమాధానం అందలేదు."
+        const messages = [
+          {
+            role: "system",
+            content: "You are NEXORA AI 2.0, a helpful multilingual AI assistant. Reply in the language used by the user. Be clear, useful, respectful and accurate. Do not claim that unavailable tools or actions have been completed."
+          },
+          ...previousMessages,
+          { role: "user", content: message }
+        ];
+
+        const result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
+          messages,
+          max_tokens: 1200
         });
+
+        const reply = result.response ||
+          result.result?.response ||
+          "క్షమించండి, సమాధానం తయారు చేయలేకపోయాను.";
+
+        return json({ reply });
 
       } catch (error) {
         return json({
@@ -341,6 +320,15 @@ input.addEventListener("keydown", function(event) {
           details: String(error.message || error)
         }, 500);
       }
+    }
+
+    if (request.method === "GET" && new URL(request.url).pathname === "/chat") {
+      return json({
+        name: "NEXORA AI 2.0",
+        status: "Online",
+        message: "Chat API Ready",
+        method: "POST"
+      });
     }
 
     return json({ error: "Not Found" }, 404);
