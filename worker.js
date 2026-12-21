@@ -141,48 +141,53 @@ footer {
 
 <footer>NEXORA AI 2.0 · Powered by Workers AI</footer>
 
+
 <script>
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const send = document.getElementById("send");
 
-function addMessage(text, type) {
-  const div = document.createElement("div");
-  div.className = "message " + type;
-  div.textContent = text;
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-  return div;
-}
-
 async function sendMessage() {
   const question = input.value.trim();
-  if (!question || send.disabled) return;
+
+  if (!question) {
+    input.focus();
+    return;
+  }
+
+  send.disabled = true;
 
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.remove();
 
-  addMessage(question, "user");
+  const userMessage = document.createElement("div");
+  userMessage.className = "message user";
+  userMessage.textContent = question;
+  chat.appendChild(userMessage);
+
   input.value = "";
-  send.disabled = true;
-  const loading = addMessage("సమాధానం సిద్ధం చేస్తున్నాను...", "bot");
+
+  const answer = document.createElement("div");
+  answer.className = "message bot";
+  answer.textContent = "సమాధానం వస్తోంది...";
+  chat.appendChild(answer);
 
   try {
     const response = await fetch("/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({ message: question })
     });
 
     const data = await response.json();
-    loading.textContent = data.reply || data.error ||
-      "సమాధానం అందలేదు.";
 
-    if (!response.ok && data.details) {
-      loading.textContent += "\n" + data.details;
-    }
+    answer.textContent =
+      data.reply || data.error || "సమాధానం రాలేదు.";
+
   } catch (error) {
-    loading.textContent = "కనెక్షన్ సమస్య. మళ్లీ ప్రయత్నించండి.";
+    answer.textContent = "కనెక్షన్ సమస్య. మళ్లీ ప్రయత్నించండి.";
   }
 
   send.disabled = false;
@@ -190,10 +195,16 @@ async function sendMessage() {
   chat.scrollTop = chat.scrollHeight;
 }
 
+send.addEventListener("click", sendMessage);
+
 input.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") sendMessage();
+  if (event.key === "Enter") {
+    event.preventDefault();
+    sendMessage();
+  }
 });
 </script>
+
 </body>
 </html>`;
 
