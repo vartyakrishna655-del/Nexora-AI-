@@ -298,10 +298,23 @@ input.addEventListener("keydown", function(event) {
           "@cf/qwen/qwen3.8-27b",
           {
             messages: [
-              {
-                role: "system",
-                content: "You are NEXORA AI 2.0, a helpful multilingual AI assistant. Answer clearly and accurately. Reply in Telugu when the user writes Telugu, and English when the user writes English."
-              },
+  {
+    role: "system",
+    content: "You are NEXORA AI 2.0. You must remember and use all previous conversation messages provided in the messages list. If the user tells you their name, remember it and use it in later replies. Never ask again for information already provided. Reply in the user's language."
+  },
+  ...(Array.isArray(body.messages)
+    ? body.messages
+        .filter(m =>
+          (m.role === "user" || m.role === "assistant") &&
+          typeof m.content === "string"
+        )
+        .slice(-20)
+    : []),
+  {
+    role: "user",
+    content: question.trim()
+  }
+]
               {
                 role: "user",
                 content: question.trim()
