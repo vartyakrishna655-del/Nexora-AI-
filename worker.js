@@ -261,9 +261,10 @@ input.addEventListener("keydown", function(event) {
         );
 
         return json({
-          name: "NEXORA AI 2.0",
-          status: "success",
-          reply: result.response || "క్షమించండి, సమాధానం అందలేదు."
+  name: "NEXORA AI 2.0",
+  status: "debug",
+  result: result
+});
         });
 
       } catch (error) {
