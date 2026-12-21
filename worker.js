@@ -216,7 +216,11 @@ async function sendMessage() {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        message: question
+  message: question,
+  messages: history.slice(-20).map(item => ({
+    role: item.type === "user" ? "user" : "assistant",
+    content: item.text
+
       })
     });
 
