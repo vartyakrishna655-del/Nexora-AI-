@@ -308,11 +308,25 @@ input.addEventListener("keydown", function(e) {
           max_tokens: 1200
         });
 
-        const reply = result.response ||
-          result.result?.response ||
-          "క్షమించండి, సమాధానం తయారు చేయలేకపోయాను.";
+        const reply =
+  result?.response ||
+  result?.result?.response ||
+  result?.choices?.[0]?.message?.content ||
+  result?.choices?.[0]?.message?.reasoning_content ||
+  result?.choices?.[0]?.message?.reasoning ||
+  result?.result?.choices?.[0]?.message?.content ||
+  "";
 
-        return json({ reply });
+if (!reply) {
+  return json({
+    error: "AI returned an empty response",
+    details: JSON.stringify(result).slice(0, 1000)
+  }, 502);
+}
+
+return json({
+  reply: String(reply).replace(/<think>[\s\S]*?<\/think>/g, "").trim()
+});
 
       } catch (error) {
         return json({
