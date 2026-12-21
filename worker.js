@@ -274,6 +274,7 @@ input.addEventListener("keydown", function(event) {
       });
     }
 
+   
     // AI Chat
     if (url.pathname === "/chat" && request.method === "POST") {
       if (!env.AI) {
@@ -294,27 +295,32 @@ input.addEventListener("keydown", function(event) {
       }
 
       try {
+        const priorMessages = Array.isArray(body.messages)
+          ? body.messages
+              .filter(m =>
+                (m.role === "user" || m.role === "assistant") &&
+                typeof m.content === "string"
+              )
+              .slice(-20)
+          : [];
+
+        if (
+          priorMessages.length &&
+          priorMessages[priorMessages.length - 1].role === "user" &&
+          priorMessages[priorMessages.length - 1].content.trim() === question.trim()
+        ) {
+          priorMessages.pop();
+        }
+
         const result = await env.AI.run(
           "@cf/qwen/qwen3.8-27b",
           {
             messages: [
-  {
-    role: "system",
-    content: "You are NEXORA AI 2.0. You must remember and use all previous conversation messages provided in the messages list. If the user tells you their name, remember it and use it in later replies. Never ask again for information already provided. Reply in the user's language."
-  },
-  ...(Array.isArray(body.messages)
-    ? body.messages
-        .filter(m =>
-          (m.role === "user" || m.role === "assistant") &&
-          typeof m.content === "string"
-        )
-        .slice(-20)
-    : []),
-  {
-    role: "user",
-    content: question.trim()
-  }
-]
+              {
+                role: "system",
+                content: "You are NEXORA AI 2.0. Use previous conversation messages as context. If the user tells you their name, use it in later replies. Reply in the user's language."
+              },
+              ...priorMessages,
               {
                 role: "user",
                 content: question.trim()
@@ -324,11 +330,10 @@ input.addEventListener("keydown", function(event) {
         );
 
         return json({
-  name: "NEXORA AI 2.0",
-  status: "success",
-  reply: result.choices?.[0]?.message?.content || "సమాధానం అందలేదు."
-}
-
+          name: "NEXORA AI 2.0",
+          status: "success",
+          reply: result.choices?.[0]?.message?.content || "సమాధానం అందలేదు."
+        });
 
       } catch (error) {
         return json({
