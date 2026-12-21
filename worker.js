@@ -143,28 +143,29 @@ footer {
 
 
 
+
 <script>
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const send = document.getElementById("send");
 
 const HISTORY_KEY = "nexora_chat_history";
-let history = [];
+let chatHistory = [];
 
 try {
-  history = JSON.parse(
+  chatHistory = JSON.parse(
     localStorage.getItem(HISTORY_KEY) || "[]"
   );
-  if (!Array.isArray(history)) history = [];
+  if (!Array.isArray(chatHistory)) chatHistory = [];
 } catch {
-  history = [];
+  chatHistory = [];
 }
 
 function saveHistory() {
-  history = history.slice(-100);
+  chatHistory = chatHistory.slice(-100);
   localStorage.setItem(
     HISTORY_KEY,
-    JSON.stringify(history)
+    JSON.stringify(chatHistory)
   );
 }
 
@@ -182,8 +183,7 @@ function addMessage(text, type) {
   return message;
 }
 
-// పాత చాట్స్ చూపించడం
-history.forEach(item => {
+chatHistory.forEach(item => {
   addMessage(item.text, item.type);
 });
 
@@ -196,7 +196,7 @@ async function sendMessage() {
 
   addMessage(question, "user");
 
-  history.push({
+  chatHistory.push({
     text: question,
     type: "user"
   });
@@ -204,10 +204,7 @@ async function sendMessage() {
 
   input.value = "";
 
-  const answer = addMessage(
-    "సమాధానం వస్తోంది...",
-    "bot"
-  );
+  const answer = addMessage("సమాధానం వస్తోంది...", "bot");
 
   try {
     const response = await fetch("/chat", {
@@ -216,11 +213,11 @@ async function sendMessage() {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-  message: question,
-  messages: history.slice(-20).map(item => ({
-    role: item.type === "user" ? "user" : "assistant",
-    content: item.text
-
+        message: question,
+        messages: chatHistory.slice(-20).map(item => ({
+          role: item.type === "user" ? "user" : "assistant",
+          content: item.text
+        }))
       })
     });
 
@@ -234,23 +231,19 @@ async function sendMessage() {
 
     answer.textContent = reply;
 
-    history.push({
+    chatHistory.push({
       text: reply,
       type: "bot"
     });
     saveHistory();
 
   } catch (error) {
-    answer.textContent =
-      "కనెక్షన్ సమస్య. మళ్లీ ప్రయత్నించండి.";
+    answer.textContent = "కనెక్షన్ సమస్య. మళ్లీ ప్రయత్నించండి.";
   } finally {
     send.disabled = false;
     input.focus();
-    chat.scrollTop = chat.scrollHeight;
   }
 }
-
-send.addEventListener("click", sendMessage);
 
 input.addEventListener("keydown", function(event) {
   if (event.key === "Enter") {
@@ -259,6 +252,7 @@ input.addEventListener("keydown", function(event) {
   }
 });
 </script>
+
 
 
 </body>
