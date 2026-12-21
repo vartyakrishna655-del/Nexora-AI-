@@ -327,7 +327,7 @@ input.addEventListener("keydown", function(event) {
   name: "NEXORA AI 2.0",
   status: "success",
   reply: result.choices?.[0]?.message?.content || "సమాధానం అందలేదు."
-});
+}
 
 
       } catch (error) {
