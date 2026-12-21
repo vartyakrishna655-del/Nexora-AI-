@@ -41,23 +41,40 @@ export default {
     }
 
     if (url.pathname === "/chat" && request.method === "POST") {
+      if (!env.AI) {
+        return json({
+          error: "AI binding not configured."
+        }, 500);
+      }
+
+      let body;
+
       try {
-        if (!env.AI) {
-          return json({ error: "AI binding not configured." }, 500);
-        }
+        const rawBody = await request.text();
 
-        const body = await request.json();
-        const question = body.message;
-
-        if (
-          typeof question !== "string" ||
-          !question.trim()
-        ) {
+        if (!rawBody.trim()) {
           return json({
-            error: "దయచేసి మీ ప్రశ్న రాయండి."
+            error: "Request body is empty. Please enter a message."
           }, 400);
         }
 
+        body = JSON.parse(rawBody);
+      } catch (error) {
+        return json({
+          error: "Invalid JSON request.",
+          details: error.message
+        }, 400);
+      }
+
+      const question = body.message;
+
+      if (typeof question !== "string" || !question.trim()) {
+        return json({
+          error: "దయచేసి మీ ప్రశ్న రాయండి."
+        }, 400);
+      }
+
+      try {
         const result = await env.AI.run(
           "@cf/qwen/qwen3.8-27b",
           {
@@ -74,10 +91,18 @@ export default {
           }
         );
 
+        const reply =
+          result?.response ??
+          result?.output_text ??
+          result?.choices?.[0]?.message?.content;
+
         return json({
           name: "NEXORA AI 2.0",
           status: "success",
-          reply: result.response || "క్షమించండి, సమాధానం అందలేదు."
+          reply: typeof reply === "string"
+            ? reply
+            : "AI response format was not recognized.",
+          result: reply ? undefined : result
         });
 
       } catch (error) {
@@ -88,6 +113,8 @@ export default {
       }
     }
 
-    return json({ error: "Not Found" }, 404);
+    return json({
+      error: "Not Found"
+    }, 404);
   }
 };
