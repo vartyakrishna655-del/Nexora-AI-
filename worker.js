@@ -142,35 +142,72 @@ footer {
 <footer>NEXORA AI 2.0 · Powered by Workers AI</footer>
 
 
+
 <script>
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const send = document.getElementById("send");
 
-async function sendMessage() {
-  const question = input.value.trim();
+const HISTORY_KEY = "nexora_chat_history";
+let history = [];
 
-  if (!question) {
-    input.focus();
-    return;
-  }
+try {
+  history = JSON.parse(
+    localStorage.getItem(HISTORY_KEY) || "[]"
+  );
+  if (!Array.isArray(history)) history = [];
+} catch {
+  history = [];
+}
 
-  send.disabled = true;
+function saveHistory() {
+  history = history.slice(-100);
+  localStorage.setItem(
+    HISTORY_KEY,
+    JSON.stringify(history)
+  );
+}
 
+function addMessage(text, type) {
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.remove();
 
-  const userMessage = document.createElement("div");
-  userMessage.className = "message user";
-  userMessage.textContent = question;
-  chat.appendChild(userMessage);
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent = text;
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+
+  return message;
+}
+
+// పాత చాట్స్ చూపించడం
+history.forEach(item => {
+  addMessage(item.text, item.type);
+});
+
+async function sendMessage() {
+  const question = input.value.trim();
+
+  if (!question || send.disabled) return;
+
+  send.disabled = true;
+
+  addMessage(question, "user");
+
+  history.push({
+    text: question,
+    type: "user"
+  });
+  saveHistory();
 
   input.value = "";
 
-  const answer = document.createElement("div");
-  answer.className = "message bot";
-  answer.textContent = "సమాధానం వస్తోంది...";
-  chat.appendChild(answer);
+  const answer = addMessage(
+    "సమాధానం వస్తోంది...",
+    "bot"
+  );
 
   try {
     const response = await fetch("/chat", {
@@ -178,21 +215,35 @@ async function sendMessage() {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ message: question })
+      body: JSON.stringify({
+        message: question
+      })
     });
 
     const data = await response.json();
 
-    answer.textContent =
-      data.reply || data.error || "సమాధానం రాలేదు.";
+    if (!response.ok) {
+      throw new Error(data.error || "AI request failed");
+    }
+
+    const reply = data.reply || "సమాధానం అందలేదు.";
+
+    answer.textContent = reply;
+
+    history.push({
+      text: reply,
+      type: "bot"
+    });
+    saveHistory();
 
   } catch (error) {
-    answer.textContent = "కనెక్షన్ సమస్య. మళ్లీ ప్రయత్నించండి.";
+    answer.textContent =
+      "కనెక్షన్ సమస్య. మళ్లీ ప్రయత్నించండి.";
+  } finally {
+    send.disabled = false;
+    input.focus();
+    chat.scrollTop = chat.scrollHeight;
   }
-
-  send.disabled = false;
-  input.focus();
-  chat.scrollTop = chat.scrollHeight;
 }
 
 send.addEventListener("click", sendMessage);
@@ -204,6 +255,7 @@ input.addEventListener("keydown", function(event) {
   }
 });
 </script>
+
 
 </body>
 </html>`;
