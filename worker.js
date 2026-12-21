@@ -341,7 +341,45 @@ function closePhotoEditor() {
         }
       });
     }
+// NEXORA AI BACKGROUND REMOVE API
+if (
+  request.method === "POST" &&
+  new URL(request.url).pathname === "/remove-background"
+) {
+  try {
+    const formData = await request.formData();
+    const file = formData.get("image");
 
+    if (!file || typeof file.stream !== "function") {
+      return json({ error: "Please upload an image." }, 400);
+    }
+
+    if (!file.type.startsWith("image/")) {
+      return json({ error: "Invalid image file." }, 400);
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      return json({ error: "Image must be under 20 MB." }, 400);
+    }
+
+    const result = await env.IMAGES
+      .input(file.stream())
+      .transform({ segment: "foreground" })
+      .output({ format: "image/png" });
+
+    return result.response({
+      headers: {
+        "Cache-Control": "no-store"
+      }
+    });
+
+  } catch (error) {
+    return json({
+      error: "Background removal failed.",
+      details: String(error.message || error)
+    }, 500);
+  }
+}
     // AI CHAT API
     if (request.method === "POST" && new URL(request.url).pathname === "/chat") {
       try {
