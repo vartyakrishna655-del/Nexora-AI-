@@ -265,7 +265,6 @@ input.addEventListener("keydown", function(event) {
   status: "debug",
   result: result
 });
-        });
 
       } catch (error) {
         return json({
